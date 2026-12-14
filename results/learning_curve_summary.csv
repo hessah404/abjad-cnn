@@ -1,0 +1,11 @@
+condition,n_train,val_error,val_sd,train_error,runs
+No augmentation,1660,0.4073,,0.0428,1
+No augmentation,3320,0.2250,,0.0033,1
+No augmentation,8301,0.1326,,0.0081,1
+No augmentation,16602,0.1070,,0.0312,1
+No augmentation,33204,0.0935,,0.0299,1
+With augmentation,1660,0.2732,,0.1681,1
+With augmentation,3320,0.1647,,0.0792,1
+With augmentation,8301,0.1197,,0.0628,1
+With augmentation,16602,0.0990,,0.0716,1
+With augmentation,33204,0.0820,,0.0582,1

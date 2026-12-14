@@ -1,0 +1,3 @@
+model,validation_accuracy,validation_error,macro_recall,parameters,epochs_run,training_minutes
+aug_strong,0.917953,0.082047,0.909925,304829,65,14.50
+aug_moderate,0.915416,0.084584,0.907180,304829,53,12.74
