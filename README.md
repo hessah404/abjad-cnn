@@ -126,8 +126,8 @@ Hijja was introduced in:
 
 Built by:
 - Hessah Alohali
-- [Amal Alsaadoun] (https://github.com/Amal-AlSaadoun)
-- [Najla Almotairy] (https://github.com/onajo)
-- [Fatmah Almutairi] (https://github.com/fatmah25)
+- [Amal Alsaadoun](https://github.com/Amal-AlSaadoun)
+- [Najla Almotairy](https://github.com/onajo)
+- [Fatmah Almutairi](https://github.com/fatmah25)
 
 for CSC462 (Machine Learning), King Saud University, Fall 2026.
