@@ -1,21 +1,20 @@
-# Abjad (أبجد) — From Alif to Ya
+# Abjad (أبجد)
 
-**A CNN that recognizes children's handwritten Arabic letters, built into an interactive drawing demo.**
+**Recognizing children's handwritten Arabic letters with a convolutional neural network.**
 
 <p align="center">
-  <img src="docs/images/demo-draw.png" width="46%" alt="Demo: drawing a letter">
-  <img src="docs/images/demo-prediction.png" width="46%" alt="Demo: the model's prediction">
+  <img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/3b8f30b6-2736-4d57-a920-58a546707398" />
+ <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/96115b08-13d5-4ff1-bd08-96e261533ddb" />
 </p>
 
-Abjad is a machine learning project from the CSC462 course at King Saud University. A visitor draws an Arabic letter with a finger or a mouse, and the model names it. We built it for a CS fair booth, so the demo was never publicly hosted; the screenshots above show it, and this repository holds the model, the experiments and the write-up.
+Abjad is our project for CSC462 (Machine Learning) at King Saud University. We train a convolutional neural network to classify handwritten Arabic letters and study how data augmentation affects its learning curve.
 
 The model is trained on [Hijja](https://github.com/israksu/Hijja2), a public dataset of 47,434 letters written by 591 school children aged 7–12 in Riyadh. It covers 29 classes: the 28 letters plus hamza.
 
 ## What this project looks at
 
-1. **A model that matches the demo.** Drawings from a screen look different from scanned forms, so the demo crops, centers and rescales every drawing before the model sees it. We apply that exact routine to the training data too, so training and demo inputs are consistent.
-2. **Does augmentation help, and when?** A learning-curve study compares training with and without random rotation, translation and zoom, from 1,660 to 33,204 training letters.
-3. **Where does it fail?** A per-letter analysis shows which letters the model struggles with.
+1. **Does augmentation help, and when?** A learning-curve study compares training with and without random rotation, translation and zoom, from 1,660 to 33,204 training letters.
+2. **Where does it fail?** A per-letter analysis shows which letters the model struggles with.
 
 ## Approach
 
@@ -29,7 +28,7 @@ The model is trained on [Hijja](https://github.com/israksu/Hijja2), a public dat
 | Training | Adam (5e-4), batch size 64, up to 65 epochs, learning-rate halving on plateau, early stopping, best-validation-loss weights restored |
 | Split | Official Hijja training CSV (37,933 letters), stratified 33,204 train / 4,729 validation, seed 42 |
 
-The feature map is flattened instead of globally averaged on purpose: in Arabic, a letter and its neighbor can differ only by the position or number of dots, and global pooling would throw that position away.
+The feature map is flattened instead of globally averaged; in Arabic, letters can differ only by the position or number of dots, and global pooling would throw that position away.
 
 The notebook compares two augmentation recipes:
 
@@ -42,7 +41,7 @@ The notebook compares two augmentation recipes:
 
 ## Results
 
-All numbers below are **validation** results from the author's runs (seed 42). The official test split was never opened.
+Models were selected using validation data only (seed 42). The official test split was opened once, at the end, for the final result below.
 
 ### Choosing a recipe
 
@@ -52,6 +51,14 @@ All numbers below are **validation** results from the author's runs (seed 42). T
 | `aug_moderate` | 91.54% | 90.72% | 53 | 12.7 min |
 
 `aug_strong` is the selected model. The 0.25-point gap is about 12 letters out of 4,729 on a single run, so the two recipes are effectively tied.
+
+### Final result on the test split
+
+The selected model, `aug_strong`, was evaluated once on the official Hijja test split.
+
+<paste the table printed by Section 8 here>
+
+Validation accuracy is slightly optimistic because the same validation set was used to choose the recipe; the test result is the unbiased estimate. The ± value is a 95% interval that reflects only the size of the test set.
 
 ### Augmentation matters most when data is scarce
 
@@ -82,7 +89,7 @@ Several of the weakest letters have a close neighbor that differs mainly by dots
 
 ### How to read these numbers
 
-- **Validation, not test.** The same validation set was used for early stopping, learning-rate scheduling and picking a recipe, so the numbers are somewhat optimistic.
+- **Validation numbers are slightly optimistic.** The validation set was used for early stopping, learning-rate scheduling and picking a recipe. The learning-curve and per-letter results are validation-only.
 - **Letters from the same child can appear in both sets.** The Hijja CSVs contain only pixels and labels, so the split cannot be made by writer. New writers, such as booth visitors, may do worse.
 - **Hijja is not a screen.** Accuracy on children's handwritten forms does not guarantee the same accuracy on drawings made on a tablet or with a mouse.
 - **Not comparable to the course baseline.** The first part of the course project compared two small 2-convolution CNNs (137,821 parameters), trained without and with augmentation, and reported test accuracies of 72.42% and 75.73%. This model is larger, uses different preprocessing and is scored on validation data, so its 91.8% should not be set directly against those numbers.
@@ -105,7 +112,7 @@ The notebook needs a GPU to train in a reasonable time. The two main training ru
 
 1. Open `notebooks/abjad_cnn.ipynb` in [Google Colab](https://colab.research.google.com/) (*Runtime → Change runtime type → T4 GPU*), or locally with `pip install -r requirements.txt` and Jupyter.
 2. Run all cells. The dataset is downloaded with `kagglehub`, which may ask you to sign in to Kaggle. On Colab, outputs go to `MyDrive/abjad_outputs`; locally, to `./outputs`.
-3. To try your own drawings, run Section 8: upload images on Colab, or put PNG/JPG files in a `my_drawings/` folder.
+3. To try your own drawings, run Section 9: upload images on Colab, or put PNG/JPG files in a `my_drawings/` folder.
 
 The dataset is not included in this repository. Please get it from the source and follow its terms.
 
@@ -117,6 +124,9 @@ Hijja was introduced in:
 
 ## Team
 
-Built by a team of four for CSC462 (Machine Learning), King Saud University, Fall 2026.
-
-<!-- Add teammates here, with GitHub links and what each person worked on. -->
+Built by:
+- Hessah Alohali
+- Amal Alsaadoun
+- Najla Almotairy
+- Fatmah Almutairi
+for CSC462 (Machine Learning), King Saud University, Fall 2026.
