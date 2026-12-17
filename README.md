@@ -38,27 +38,29 @@ The notebook compares two augmentation recipes:
 | `aug_strong` | ±12° | ±3 px | ±12% |
 
 ![Original Hijja letters (top) and the same letters after the demo-style preprocessing (bottom)](figures/preprocessing_preview.png)
-
 ## Results
 
-Models were selected using validation data only (seed 42). The official test split was opened once, at the end, for the final result below.
+Models were trained and selected using validation data only (seed 42). The official test split was opened once, at the end, for the final result below.
 
 ### Choosing a recipe
 
 | Recipe | Validation accuracy | Macro recall | Epochs | Training time (GPU) |
 |---|---|---|---|---|
-| `aug_strong` | **91.80%** | 90.99% | 65 | 14.5 min |
-| `aug_moderate` | 91.54% | 90.72% | 53 | 12.7 min |
+| `aug_moderate` | **91.94%** | 91.15% | 65 | 11.0 min |
+| `aug_strong` | 91.54% | 90.65% | 65 | 10.8 min |
 
-`aug_strong` is the selected model. The 0.25-point gap is about 12 letters out of 4,729 on a single run, so the two recipes are effectively tied.
+`aug_moderate` is the selected model. The 0.40-point gap is about 19 letters out of 4,729 in a single run. When we repeated training, each recipe's validation accuracy moved by several tenths of a point (`aug_strong` ranged from 91.0% to 91.8%), so the two recipes are effectively tied. Both used the full 65 epochs without early stopping, so longer training might help.
 
 ### Final result on the test split
 
-The selected model, `aug_strong`, was evaluated once on the official Hijja test split.
+The selected model, `aug_moderate`, was evaluated once on the official Hijja test split (9,501 letters).
 
-<paste the table printed by Section 8 here>
+| Metric | Validation | Test |
+|---|---|---|
+| Accuracy | 91.94% | **92.00%** (±0.55%) |
+| Macro recall | 91.15% | 91.34% |
 
-Validation accuracy is slightly optimistic because the same validation set was used to choose the recipe; the test result is the unbiased estimate. The ± value is a 95% interval that reflects only the size of the test set.
+Test accuracy is within a tenth of a point of validation accuracy, so choosing the recipe on the validation set did not noticeably inflate it. The ± value is a 95% interval that reflects only the size of the test set, not variation between training runs.
 
 ### Augmentation matters most when data is scarce
 
@@ -66,33 +68,26 @@ Validation accuracy is slightly optimistic because the same validation set was u
 
 | Training letters | Validation error, no augmentation | Validation error, with augmentation | Gain |
 |---|---|---|---|
-| 1,660 | 40.73% | 27.32% | 13.4 points |
-| 3,320 | 22.50% | 16.47% | 6.0 points |
-| 8,301 | 13.26% | 11.97% | 1.3 points |
-| 16,602 | 10.70% | 9.90% | 0.8 points |
-| 33,204 | 9.35% | 8.20% | 1.2 points |
+| 1,660 | 39.10% | 37.03% | 2.1 points |
+| 3,320 | 22.10% | 15.08% | 7.0 points |
+| 8,301 | 13.60% | 11.59% | 2.0 points |
+| 16,602 | 11.52% | 10.13% | 1.4 points |
+| 33,204 | 8.80% | 8.06% | 0.7 points |
 
-With few examples, the un-augmented model memorizes the training set (0.3% training error at 3,320 letters against 22.5% validation error), and augmentation narrows that gap sharply. With the full training set the benefit shrinks to about one point. Both curves are still sloping down at the full size, so more data would likely help. This is one run per point, so there are no error bars, and the small differences at 8,301–33,204 letters should be read with that in mind.
+Augmentation lowered validation error at every training size, by 7.0 points at 3,320 letters and by 0.7 points with the full training set. Without augmentation the model nearly memorizes small training sets (0.2% training error at 3,320 letters against 22.1% validation error). At 1,660 letters the augmented model was still underfitting when it reached the 65-epoch limit (21% training error), so its gain there is probably understated. These are single runs without error bars.
 
 ### The hardest letters
 
-| Letter | Validation accuracy |
-|---|---|
-| ذ | 70.6% (60 / 85) |
-| د | 71.6% (63 / 88) |
-| ن | 83.1% (147 / 177) |
-| غ | 83.7% (144 / 172) |
-| ع | 84.4% (146 / 173) |
-| ف | 86.7% (150 / 173) |
+| Letter | Validation accuracy | Test accuracy |
+|---|---|---|
+| ذ | 70.6% (60 / 85) | 71.9% (123 / 171) |
+| د | 72.7% (64 / 88) | 77.5% (138 / 178) |
+| ن | 83.1% (147 / 177) | 87.9% (313 / 356) |
+| ع | 83.8% (145 / 173) | 83.3% (290 / 348) |
+| غ | 85.5% (147 / 172) | 87.8% (303 / 345) |
+| ف | 86.7% (150 / 173) | 86.2% (299 / 347) |
 
-Several of the weakest letters have a close neighbor that differs mainly by dots (ذ / د, غ / ع, ن / ت). That is a plausible explanation, and the notebook's most-confused-pairs table (Section 6) shows which pairs are actually being mixed up.
-
-### How to read these numbers
-
-- **Validation numbers are slightly optimistic.** The validation set was used for early stopping, learning-rate scheduling and picking a recipe. The learning-curve and per-letter results are validation-only.
-- **Letters from the same child can appear in both sets.** The Hijja CSVs contain only pixels and labels, so the split cannot be made by writer. New writers, such as booth visitors, may do worse.
-- **Hijja is not a screen.** Accuracy on children's handwritten forms does not guarantee the same accuracy on drawings made on a tablet or with a mouse.
-- **Not comparable to the course baseline.** The first part of the course project compared two small 2-convolution CNNs (137,821 parameters), trained without and with augmentation, and reported test accuracies of 72.42% and 75.73%. This model is larger, uses different preprocessing and is scored on validation data, so its 91.8% should not be set directly against those numbers.
+ذ and د are the weakest in both splits, and they also have about half as many examples as most letters (about 85 against about 175 per letter in the validation set), which probably contributes. The most frequent validation confusions are غ read as ف (12 times), د as ل (9), ت as ن (9) and س as ص (8). Several of the confused pairs, such as ت/ث and ق/ف, are letters that look alike apart from their dots.
 
 ## Repository layout
 
