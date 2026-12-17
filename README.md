@@ -87,7 +87,21 @@ Augmentation lowered validation error at every training size, by 7.0 points at 3
 | غ | 85.5% (147 / 172) | 87.8% (303 / 345) |
 | ف | 86.7% (150 / 173) | 86.2% (299 / 347) |
 
-ذ and د are the weakest in both splits, and they also have about half as many examples as most letters (about 85 against about 175 per letter in the validation set), which probably contributes. The most frequent validation confusions are غ read as ف (12 times), د as ل (9), ت as ن (9) and س as ص (8). Several of the confused pairs, such as ت/ث and ق/ف, are letters that look alike apart from their dots.
+The two weakest letters, the first two rows above, are the same in both splits. They also have about half as many examples as most letters (about 85 against about 175 per letter in the validation set), which probably contributes.
+
+The most frequent confusions on the validation set:
+
+| True letter | Predicted as | Times |
+|---|---|---|
+| غ | ف | 12 |
+| د | ل | 9 |
+| ت | ن | 9 |
+| س | ص | 8 |
+| ع | م | 8 |
+| ت | ث | 7 |
+| ق | ف | 7 |
+
+The last two rows are letters that look alike apart from their dots.
 
 ## Repository layout
 
