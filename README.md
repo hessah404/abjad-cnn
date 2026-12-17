@@ -3,8 +3,8 @@
 **Recognizing children's handwritten Arabic letters with a convolutional neural network.**
 
 <p align="center">
-  <img width="1280" height="719" alt="image" src="https://github.com/user-attachments/assets/3b8f30b6-2736-4d57-a920-58a546707398" />
- <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/96115b08-13d5-4ff1-bd08-96e261533ddb" />
+  <img width="48%" alt="Abjad web demo: drawing a letter on the canvas" src="https://github.com/user-attachments/assets/3b8f30b6-2736-4d57-a920-58a546707398" />
+  <img width="48%" alt="Abjad web demo: the predicted letter" src="https://github.com/user-attachments/assets/96115b08-13d5-4ff1-bd08-96e261533ddb" />
 </p>
 
 Abjad is our project for CSC462 (Machine Learning) at King Saud University. We train a convolutional neural network to classify handwritten Arabic letters and study how data augmentation affects its learning curve.
@@ -38,9 +38,10 @@ The notebook compares two augmentation recipes:
 | `aug_strong` | ±12° | ±3 px | ±12% |
 
 ![Original Hijja letters (top) and the same letters after the demo-style preprocessing (bottom)](figures/preprocessing_preview.png)
+
 ## Results
 
-Models were trained and selected using validation data only (seed 42). The official test split was opened once, at the end, for the final result below.
+Models were trained and selected using validation data only (seed 42). The official test split was used only after the recipe was chosen on validation.
 
 ### Choosing a recipe
 
@@ -53,7 +54,7 @@ Models were trained and selected using validation data only (seed 42). The offic
 
 ### Final result on the test split
 
-The selected model, `aug_moderate`, was evaluated once on the official Hijja test split (9,501 letters).
+The selected model, 'aug_moderate', was evaluated once on the official Hijja test split (9,501 letters), after selection on validation.
 
 | Metric | Validation | Test |
 |---|---|---|
@@ -62,7 +63,7 @@ The selected model, `aug_moderate`, was evaluated once on the official Hijja tes
 
 Test accuracy is within a tenth of a point of validation accuracy, so choosing the recipe on the validation set did not noticeably inflate it. The ± value is a 95% interval that reflects only the size of the test set, not variation between training runs.
 
-### Augmentation matters most when data is scarce
+### Augmentation helped at every size, most at 3,320 letters
 
 ![Learning curve: validation and training error against training-set size, with and without augmentation](figures/learning_curve.png)
 
@@ -74,7 +75,7 @@ Test accuracy is within a tenth of a point of validation accuracy, so choosing t
 | 16,602 | 11.52% | 10.13% | 1.4 points |
 | 33,204 | 8.80% | 8.06% | 0.7 points |
 
-Augmentation lowered validation error at every training size, by 7.0 points at 3,320 letters and by 0.7 points with the full training set. Without augmentation the model nearly memorizes small training sets (0.2% training error at 3,320 letters against 22.1% validation error). At 1,660 letters the augmented model was still underfitting when it reached the 65-epoch limit (21% training error), so its gain there is probably understated. These are single runs without error bars.
+Augmentation lowered validation error at every training size, by 7.0 points at 3,320 letters and by 0.7 points with the full training set. Without augmentation the model nearly memorizes small training sets (0.2% training error at 3,320 letters against 22.1% validation error). At 1,660 letters the augmented model was still underfitting when it reached the 65-epoch limit (21% training error), so its gain there is probably understated. These are single runs without error bars, so the 0.7-point gain at full size is small and could change with another seed.
 
 ### The hardest letters
 
@@ -87,9 +88,9 @@ Augmentation lowered validation error at every training size, by 7.0 points at 3
 | غ | 85.5% (147 / 172) | 87.8% (303 / 345) |
 | ف | 86.7% (150 / 173) | 86.2% (299 / 347) |
 
-The two weakest letters, the first two rows above, are the same in both splits. They also have about half as many examples as most letters (about 85 against about 175 per letter in the validation set), which probably contributes.
+The two weakest letters, the first two rows above, are the same in both splits. They also have about half as many examples as most letters (about 85 against about 175 per letter in the validation set), which may contribute.
 
-The most frequent confusions on the validation set:
+The ten most frequent confusions on the validation set:
 
 | True letter | Predicted as | Times |
 |---|---|---|
@@ -98,10 +99,15 @@ The most frequent confusions on the validation set:
 | ت | ن | 9 |
 | س | ص | 8 |
 | ع | م | 8 |
-| ت | ث | 7 |
+| ع | ح | 7 |
+| ذ | ز | 7 |
+| ذ | ن | 7 |
 | ق | ف | 7 |
+| ت | ث | 7 |
 
-The last two rows are letters that look alike apart from their dots.
+Several of these pairs differ mainly by dots or small stroke details.
+
+The dataset files have no writer IDs, so the train/validation split is random by letter, not by child; accuracy on new writers may be lower.
 
 ## Repository layout
 
@@ -110,7 +116,6 @@ abjad-cnn/
 ├── notebooks/abjad_cnn.ipynb      # data, preprocessing, model, training, analysis, export
 ├── figures/                       # figures used in this README
 ├── results/                       # CSVs of the numbers reported above
-├── docs/images/                   # demo screenshots
 ├── requirements.txt
 └── README.md
 ```
