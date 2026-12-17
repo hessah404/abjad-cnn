@@ -1,0 +1,9 @@
+{
+  "model": "aug_moderate",
+  "n_test": 9501,
+  "accuracy": 0.9200084201662982,
+  "accuracy_ci95": 0.005454933373363299,
+  "macro_recall": 0.9133694580280687,
+  "validation_accuracy": 0.9194332839923874,
+  "validation_macro_recall": 0.911477790022925
+}
